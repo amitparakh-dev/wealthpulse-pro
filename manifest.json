@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "WealthPulse Pro — MF, ETF & Live Gold/Silver India",
+  "version": "4.2.0",
+  "description": "MF, ETF & Live Gold/Silver India: Top 10 Mutual Funds (41 categories), NSE ETFs (10 categories), SIP/Lumpsum Simulator, Side-by-Side Compare, and Live India Gold & Silver Rates.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://api.mfapi.in/*",
+    "https://query1.finance.yahoo.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open WealthPulse Pro"
+  }
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthPulse Pro — MF, ETF & Live Gold/Silver India</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">WP</div>
+        <div>
+          <h1>WealthPulse Pro</h1>
+          <span class="brand-tag">MF, ETF &amp; Live Gold/Silver India</span>
+        </div>
+      </div>
+
+      <!-- 3-Way Asset Switcher -->
+      <div class="mode-switcher" id="modeSwitcher">
+        <button class="mode-btn active" data-mode="MF">Mutual Funds</button>
+        <button class="mode-btn" data-mode="ETF">ETFs</button>
+        <button class="mode-btn gold-tab" data-mode="BULLION">🪙 Gold/Silver</button>
+      </div>
+
+      <div id="sidebarSectionLabel" class="sidebar-label">SEBI Mutual Fund Categories</div>
+      <nav id="sidebarMenu" class="sidebar-menu"></nav>
+
+      <div class="sidebar-footer">
+        <p id="sourceNote">Live NAV &amp; CAGR via AMFI (mfapi.in)</p>
+        <p class="muted-xs">AUM, TER &amp; Riskometer: Reference Data</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb-wrap">
+          <div class="pill-row">
+            <span id="assetTypePill" class="asset-pill mf">MUTUAL FUND</span>
+            <span id="activeGroupBadge" class="group-pill">Equity Mutual Funds</span>
+          </div>
+          <h2 id="activeSubTitle">Large Cap Fund — Top 10</h2>
+          <p id="activeSubDesc" class="sub-desc">Live Top 10 rankings with 1Y–10Y CAGR, AUM, Expense Ratio &amp; Riskometer.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="lastUpdated" class="timestamp">--</span>
+          <button id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+          <button id="refreshBtn" class="btn btn-primary">↻ Refresh Live</button>
+        </div>
+      </header>
+
+      <!-- MF & ETF WORKSPACE -->
+      <main id="screenerView" class="content">
+        <div id="progressWrapper" class="progress-wrapper hidden">
+          <div class="progress-info">
+            <span id="progressText">Fetching live market data...</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Category Leader (3Y)</span>
+            <strong id="kpiBest3Y" class="kpi-value positive">--</strong>
+            <span id="kpiBest3YName" class="kpi-sub">--</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Category Leader (5Y)</span>
+            <strong id="kpiBest5Y" class="kpi-value positive">--</strong>
+            <span id="kpiBest5YName" class="kpi-sub">--</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lowest Expense Ratio</span>
+            <strong id="kpiLowestEr" class="kpi-value accent">--</strong>
+            <span id="kpiLowestErName" class="kpi-sub">--</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Combined Top 10 AUM</span>
+            <strong id="kpiTotalAum" class="kpi-value">--</strong>
+            <span class="kpi-sub">Assets Under Management</span>
+          </div>
+        </section>
+
+        <!-- Quick Filter Chips + Search/Sort -->
+        <section class="controls-bar">
+          <div class="quick-filters" id="quickFilters">
+            <button class="chip-btn active" data-filter="ALL">All</button>
+            <button class="chip-btn" data-filter="LOW_ER">Low Cost (≤0.5%)</button>
+            <button class="chip-btn" data-filter="HIGH_RETURN">3Y CAGR ≥15%</button>
+            <button class="chip-btn" data-filter="HIGH_AUM">AUM ≥₹10,000 Cr</button>
+          </div>
+
+          <div class="controls-right">
+            <input type="search" id="searchInput" class="search-input" placeholder="Search scheme, ticker, risk..." />
+            <label class="sort-label">
+              Rank By:
+              <select id="sortSelect" class="select-input">
+                <option value="1Y">1-Year CAGR</option>
+                <option value="2Y">2-Year CAGR</option>
+                <option value="3Y" selected>3-Year CAGR</option>
+                <option value="5Y">5-Year CAGR</option>
+                <option value="10Y">10-Year CAGR</option>
+                <option value="aum">Highest AUM</option>
+                <option value="er">Lowest Expense Ratio</option>
+                <option value="rating">Highest Rating</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Top 10 Data Table -->
+        <section class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;">Cmp</th>
+                  <th>#</th>
+                  <th id="colNameHeader">Mutual Fund Scheme</th>
+                  <th class="num">Rating</th>
+                  <th id="colPriceHeader" class="num">NAV (₹)</th>
+                  <th class="num">1Y</th>
+                  <th class="num">2Y</th>
+                  <th class="num">3Y</th>
+                  <th class="num">5Y</th>
+                  <th class="num">10Y</th>
+                  <th class="num">AUM (Cr)</th>
+                  <th class="num">Exp. Ratio</th>
+                  <th>Exit Load</th>
+                  <th>Risk</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="fundTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- LIVE GOLD & SILVER INDIA WORKSPACE -->
+      <main id="bullionView" class="content hidden">
+        <div class="bullion-toolbar">
+          <div class="gst-toggle-wrap">
+            <label class="toggle-label">
+              <input type="checkbox" id="gstToggle" checked />
+              <span>Include 3% GST</span>
+            </label>
+            <label class="sort-label" title="15% India Customs Duty (10% BCD + 5% AIDC) + local bullion/freight spread">
+              Customs + Spread (%):
+              <input type="number" id="dutySpreadInput" class="search-input" style="width:76px;padding:5px 8px;" value="16.5" min="0" max="40" step="0.5" />
+            </label>
+            <span id="fxSpotBadge" class="fx-badge">USD/INR: -- · COMEX Gold: -- · Silver: --</span>
+          </div>
+        </div>
+
+        <!-- Live Bullion Hero Cards -->
+        <section class="bullion-grid">
+          <div class="bullion-card gold-card">
+            <div class="bullion-card-head">
+              <span class="metal-tag gold">24K GOLD (99.9%)</span>
+              <span id="goldChangePill" class="delta-pill">--</span>
+            </div>
+            <div class="bullion-price" id="gold24k10g">₹--</div>
+            <div class="bullion-sub">Per 10 Grams · <strong id="gold24k1g">₹-- / g</strong></div>
+          </div>
+
+          <div class="bullion-card gold-card-22">
+            <div class="bullion-card-head">
+              <span class="metal-tag gold22">22K GOLD (91.6%)</span>
+              <span class="delta-pill neutral">Jewellery Std</span>
+            </div>
+            <div class="bullion-price" id="gold22k10g">₹--</div>
+            <div class="bullion-sub">Per 10 Grams · <strong id="gold22k1g">₹-- / g</strong></div>
+          </div>
+
+          <div class="bullion-card gold-card-18">
+            <div class="bullion-card-head">
+              <span class="metal-tag gold18">18K GOLD (75.0%)</span>
+              <span class="delta-pill neutral">Studded / Diamond</span>
+            </div>
+            <div class="bullion-price" id="gold18k10g">₹--</div>
+            <div class="bullion-sub">Per 10 Grams · <strong id="gold18k1g">₹-- / g</strong></div>
+          </div>
+
+          <div class="bullion-card silver-card">
+            <div class="bullion-card-head">
+              <span class="metal-tag silver">SILVER (999 FINE)</span>
+              <span id="silverChangePill" class="delta-pill">--</span>
+            </div>
+            <div class="bullion-price" id="silver1kg">₹--</div>
+            <div class="bullion-sub">Per 1 Kg · <strong id="silver10g">₹-- / 10g</strong></div>
+          </div>
+        </section>
+
+        <!-- Two-Column: City Rates + Jewellery & Bullion Calculator -->
+        <section class="bullion-split">
+          <div class="table-card">
+            <div class="card-header-bar">
+              <h3>Live Gold &amp; Silver Rates Across Major Indian Cities</h3>
+              <span class="sub-desc">Indicative retail rates (per 10g Gold / per 1 Kg Silver)</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>City</th>
+                    <th class="num">24K Gold (10g)</th>
+                    <th class="num">22K Gold (10g)</th>
+                    <th class="num">18K Gold (10g)</th>
+                    <th class="num">Silver (1 Kg)</th>
+                  </tr>
+                </thead>
+                <tbody id="cityRatesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="calc-card">
+            <div class="card-header-bar">
+              <h3>Gold &amp; Silver Cost Calculator</h3>
+              <span class="sub-desc">Estimate jewellery or bullion purchase cost</span>
+            </div>
+            <div class="calc-form">
+              <label>
+                Metal &amp; Purity
+                <select id="calcMetal" class="select-input full-w">
+                  <option value="24K">24K Gold (99.9%)</option>
+                  <option value="22K" selected>22K Gold (91.6%)</option>
+                  <option value="18K">18K Gold (75.0%)</option>
+                  <option value="SILVER">Silver (999 Fine)</option>
+                </select>
+              </label>
+              <label>
+                Weight (in Grams)
+                <input type="number" id="calcWeight" class="search-input full-w" value="10" min="0.1" step="0.5" />
+              </label>
+              <label>
+                Making Charges (%)
+                <input type="number" id="calcMaking" class="search-input full-w" value="10" min="0" max="35" step="0.5" />
+              </label>
+              <div class="calc-summary" id="calcSummary"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gold vs Silver Historical CAGR (NSE ETF Benchmarks) -->
+        <section class="table-card" style="margin-top:20px;">
+          <div class="card-header-bar">
+            <h3>Gold vs Silver Historical Returns in India (NSE ETF Benchmarks)</h3>
+            <span class="sub-desc">Live trailing CAGR via GOLDBEES &amp; SILVERBEES on NSE</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th class="num">Live ETF LTP</th>
+                  <th class="num">1Y CAGR</th>
+                  <th class="num">3Y CAGR</th>
+                  <th class="num">5Y CAGR</th>
+                  <th class="num">10Y CAGR</th>
+                </tr>
+              </thead>
+              <tbody id="bullionReturnsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Compare Tray -->
+  <div id="compareTray" class="compare-tray hidden">
+    <div class="compare-tray-info">
+      <strong id="compareCount">0 selected</strong>
+      <span id="compareNames" class="compare-names"></span>
+    </div>
+    <div class="compare-tray-actions">
+      <button id="clearCompareBtn" class="btn btn-secondary">Clear</button>
+      <button id="openCompareBtn" class="btn btn-primary">Compare Side-by-Side</button>
+    </div>
+  </div>
+
+  <!-- Analysis Slide-Over Modal (SIP + Lumpsum Simulator) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span id="modalRiskBadge" class="risk-pill">Very High</span>
+          <h2 id="modalTitle">Scheme Name</h2>
+          <p id="modalSub" class="sub-desc"></p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Compare Modal -->
+  <div id="compareBackdrop" class="modal-backdrop center hidden">
+    <div class="compare-modal">
+      <div class="modal-header">
+        <div>
+          <span class="asset-pill mf">SIDE-BY-SIDE COMPARISON</span>
+          <h2>Fund &amp; ETF Head-to-Head Analysis</h2>
+        </div>
+        <button id="closeCompareBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="compareModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
